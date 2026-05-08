@@ -1,0 +1,28 @@
+{
+  "name": "fyp-expo-backend",
+  "version": "1.0.0",
+  "description": "Air University FYP Expo 2026 - Backend API",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node scripts/seed.js",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.39.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.0",
+    "nodemailer": "^8.0.7"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.30.4",
+    "nodemon": "^3.1.9"
+  }
+}
