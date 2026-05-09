@@ -78,6 +78,26 @@ export async function createProject(req, res) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    // ── Pending submission guard ──────────────────────────────────────
+    const existingPending = await db
+      .select({ id: projectsTable.id })
+      .from(projectsTable)
+      .where(
+        and(
+          eq(projectsTable.submittedBy, req.user.userId),
+          eq(projectsTable.status, "pending")
+        )
+      )
+      .limit(1);
+
+    if (existingPending.length > 0) {
+      return res.status(409).json({
+        error:
+          "You already have a project pending approval. Please wait for admin review before submitting another project.",
+      });
+    }
+    // ─────────────────────────────────────────────────────────────────
+
     const {
       title, description, category, teamName, members,
       supervisorName, department, boothNumber,
