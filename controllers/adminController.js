@@ -213,41 +213,37 @@ export async function rejectUser(req, res) {
       return res.status(400).json({ error: "rejectionReason is required" });
     }
 
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
+    const [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, id))
+      .limit(1);
+
     if (!user) return res.status(404).json({ error: "User not found" });
 
-    const [updated] = await db
-      .update(usersTable)
-      .set({
-        isApproved: false,
-        approvalStatus: "rejected",
-        rejectionReason: String(rejectionReason).trim(),
-        approvedBy: null,
-        approvedAt: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(usersTable.id, id))
-      .returning();
+    const trimmedReason = String(rejectionReason).trim();
 
+    // Send rejection email FIRST — only delete if email succeeds
     try {
       await sendRegistrationRejectedEmail({
-        toEmail: updated.email,
-        firstName: updated.firstName,
-        rejectionReason: updated.rejectionReason || "No reason provided.",
+        toEmail: user.email,
+        firstName: user.firstName,
+        rejectionReason: trimmedReason,
       });
     } catch (emailErr) {
       console.error("Rejection email failed:", emailErr);
+      return res.status(500).json({
+        error:
+          "Failed to send rejection email. User record has NOT been deleted. Please try again.",
+      });
     }
 
+    // Email sent — now safe to delete the user record
+    await db.delete(usersTable).where(eq(usersTable.id, id));
+
     return res.json({
-      message: "User rejected successfully",
-      user: {
-        id: updated.id,
-        email: updated.email,
-        approvalStatus: updated.approvalStatus,
-        isApproved: updated.isApproved,
-        rejectionReason: updated.rejectionReason,
-      },
+      message: "User rejected, notified by email, and record deleted successfully.",
+      deletedUserId: id,
     });
   } catch (err) {
     console.error(err);

@@ -17,6 +17,7 @@ import {
   approveProject,
   getPendingProjects,
   rejectProject,
+  toggleFeatured,
 } from "../controllers/adminProjectsController.js";
 import { authenticate, authorizeRoles } from "../middlewares/authMiddleware.js";
 
@@ -30,11 +31,11 @@ router.patch("/users/:id/approve", approveUser);
 router.patch("/users/:id/reject", rejectUser);
 router.get("/stats", getAdminStats);
 
-// Admin project management APIs (CRUD)
 router.get("/projects", listProjects);
 router.get("/projects/pending", getPendingProjects);
 router.patch("/projects/:id/approve", approveProject);
 router.patch("/projects/:id/reject", rejectProject);
+router.patch("/projects/:id/featured", toggleFeatured);
 router.get("/projects/:id", getProject);
 router.post("/projects", createProject);
 router.patch("/projects/:id", updateProject);
